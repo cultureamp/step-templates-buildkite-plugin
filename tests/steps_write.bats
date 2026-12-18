@@ -3,6 +3,9 @@
 load "$BATS_PLUGIN_PATH/load.bash"
 load '../lib/steps'
 
+# strict mode must follow the loads: bats-mock reads BATS_TEST_TMPDIR while loading
+set -eou pipefail
+
 # Uncomment the following line to debug stub failures
 export BUILDKITE_AGENT_STUB_DEBUG=/dev/tty
 
