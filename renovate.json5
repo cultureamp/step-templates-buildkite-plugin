@@ -1,0 +1,3 @@
+{
+  extends: ["github>cultureamp/renovate-presets:all.json5"],
+}
