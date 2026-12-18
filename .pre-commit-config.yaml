@@ -1,0 +1,14 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: trufflehog
+        name: TruffleHog
+        entry: trufflehog git --since-commit HEAD --only-verified --fail file://.
+        language: system
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
