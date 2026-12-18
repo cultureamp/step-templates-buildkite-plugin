@@ -68,3 +68,33 @@ teardown() {
   refute_output --partial "stubenv(c): STEP_VAR_1=c1"
   refute_output --partial "stubenv(c): STEP_VAR_2=c2"
 }
+
+@test "write_steps loads the environment's env file next to the template" {
+  local template="/tmp/steps/template.yaml"
+
+  run write_steps "$template" "" $'c' "$BUILDKITE_JOB_ID"
+  assert_success
+
+  assert_output --partial "stubfile(c): file_arg=loaded"
+}
+
+@test "write_steps does not leak one environment's env file into another" {
+  local template="/tmp/steps/template.yaml"
+
+  run write_steps "$template" "" $'c\na' "$BUILDKITE_JOB_ID"
+  assert_success
+
+  assert_output --partial "env file /tmp/steps/a.env not found, skipping load"
+  refute_output --partial "stubfile(a): file_arg"
+}
+
+@test "write_steps skips blank selections" {
+  local template="/tmp/steps/template.yaml"
+
+  run write_steps "$template" "" $'a\n\nb\n' "$BUILDKITE_JOB_ID"
+  assert_success
+
+  assert_output --partial "stubargs(a):pipeline upload"
+  assert_output --partial "stubargs(b):pipeline upload"
+  refute_output --partial "stubargs():"
+}
