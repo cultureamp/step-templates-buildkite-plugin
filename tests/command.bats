@@ -96,3 +96,25 @@ teardown() {
   assert_success
   assert_output --partial "STEP_SELECTOR_ID=\"\""
 }
+
+@test "Fails when the step template file does not exist" {
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_STEP_TEMPLATE="/tmp/no-such-template.yaml"
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS_0="auto-one"
+
+  run "$PWD/hooks/command"
+
+  assert_failure
+  assert_output --partial "Specified step template does not exist: '/tmp/no-such-template.yaml'"
+}
+
+@test "Writes no steps when the selector template has no key" {
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_STEP_TEMPLATE="/tmp/step-template.yaml"
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_SELECTOR_TEMPLATE="/tmp/selector-no-key.yaml"
+  echo "steps: []" > /tmp/selector-no-key.yaml
+
+  run "$PWD/hooks/command"
+
+  assert_success
+  refute_output --partial "Finding selected environments"
+  refute_output --partial "Writing template"
+}

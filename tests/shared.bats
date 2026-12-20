@@ -55,3 +55,28 @@ function create_template_file() {
 
   assert_equal "${key}" "first-key"
 }
+
+@test "plugin_read_config returns the default when the variable is unset" {
+  unset BUILDKITE_PLUGIN_STEP_TEMPLATES_STEP_TEMPLATE
+
+  assert_equal "$(plugin_read_config "STEP_TEMPLATE" "fallback.yaml")" "fallback.yaml"
+}
+
+@test "plugin_read_list reads an indexed list in order" {
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS_0="first"
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS_1="second;with-var"
+
+  assert_equal "$(plugin_read_list "AUTO_SELECTIONS")" $'first\nsecond;with-var'
+}
+
+@test "plugin_read_list reads a single non-list value" {
+  export BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS="only-one"
+
+  assert_equal "$(plugin_read_list "AUTO_SELECTIONS")" "only-one"
+}
+
+@test "plugin_read_list returns nothing when the setting is absent" {
+  unset BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS BUILDKITE_PLUGIN_STEP_TEMPLATES_AUTO_SELECTIONS_0
+
+  assert_equal "$(plugin_read_list "AUTO_SELECTIONS")" ""
+}
